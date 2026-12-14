@@ -336,6 +336,8 @@ Commands:
   clear                        Delete all tasks
   panel [--json] [--limit N] [--today YYYYMMDD]
                                Show a read-only task summary
+  panel --list [--today YYYYMMDD]
+                               Print the task list as Command Center rows (JSON)
   panel --describe             Print Command Center registration JSON
   help                         Show this help
 

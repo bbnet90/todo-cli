@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { buildPanel, panelMetadata } from "./panel.js"
+import { buildList, buildPanel, panelMetadata } from "./panel.js"
 import { readPanelTasks } from "./storage.js"
 
 function calendarDate(value: string) {
@@ -23,6 +23,7 @@ export function panelCommand(args: string[]): number {
             title: panelMetadata.title,
             kind: "command",
             panel: ["todo", "panel", "--json"],
+            list: ["todo", "panel", "--list"],
             open: panelMetadata.open,
             version
         }))
@@ -33,10 +34,14 @@ export function panelCommand(args: string[]): number {
     let today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate()
     let limit = 5
     let json = false
+    let list = false
+    let limited = false
     for (let i = 0; i < args.length; i++) {
         const flag = args[i]
         if (flag === "--json") {
             json = true
+        } else if (flag === "--list") {
+            list = true
         } else if (flag === "--limit") {
             const value = args[++i] ?? ""
             if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 20) {
@@ -44,6 +49,7 @@ export function panelCommand(args: string[]): number {
                 return 1
             }
             limit = Number(value)
+            limited = true
         } else if (flag === "--today") {
             const value = args[++i] ?? ""
             if (!calendarDate(value)) {
@@ -56,10 +62,18 @@ export function panelCommand(args: string[]): number {
             return 1
         }
     }
+    if (list && (json || limited)) {
+        console.error("--list yalnızca --today ile kullanılabilir.")
+        return 1
+    }
     const result = readPanelTasks()
     if (!result.ok) {
         console.error(result.error)
         return 1
+    }
+    if (list) {
+        console.log(JSON.stringify(buildList(result.tasks, { today })))
+        return 0
     }
     const panel = buildPanel(result.tasks, { today, limit })
     console.log(json ? JSON.stringify(panel) : panel.lines.join("\n"))
