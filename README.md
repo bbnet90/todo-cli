@@ -494,12 +494,22 @@ default limit is 5 tasks. Pass `--limit N` (1–20) to change it. Overdue counts
 use today's local date unless you pass a calendar date with `--today YYYYMMDD`.
 An unreadable or corrupt file yields an error on stderr and exit code 1.
 
+### Task list for Command Center
+
+`todo panel --list` prints one line of JSON in the Command Center list format
+(`{"rows":[...]}`) for the dashboard block: open tasks first (due date, then
+priority, then ID; at most 40), followed by the 10 most recent completed tasks.
+Each row has `text` (`#ID title`, with `! ` in front for high priority), `done`,
+and a `value` with the due date as `DD.MM` (`DD.MM gecikti` for overdue open
+tasks). It is read-only like the panel, accepts only `--today YYYYMMDD`, and
+prints `{"rows":[]}` when there are no tasks.
+
 ## Command Center integration
 
 `todo panel --describe` prints the **format 1** registration contract as one UTF-8 JSON line. Run it on its own during installation. It leaves the task file untouched, even when the file is missing or corrupt.
 
 ```json
-{"format":1,"id":"todo","title":"Yapılacaklar","kind":"command","panel":["todo","panel","--json"],"open":["todo"],"version":"1.1.0"}
+{"format":1,"id":"todo","title":"Yapılacaklar","kind":"command","panel":["todo","panel","--json"],"list":["todo","panel","--list"],"open":["todo"],"version":"1.1.0"}
 ```
 
 | Field | Meaning |
@@ -509,6 +519,7 @@ An unreadable or corrupt file yields an error on stderr and exit code 1.
 | `title` | Display name shared with the task summary. |
 | `kind` | `command` identifies a panel supplied by a CLI. |
 | `panel` | Executable and arguments to fetch the current summary. |
+| `list` | Executable and arguments to fetch the task list rows (`todo panel --list`). |
 | `open` | Executable and arguments to launch the interactive task manager. |
 | `version` | Installed Todo CLI version from its `package.json`. |
 
@@ -521,6 +532,7 @@ executable.
 id = "todo"
 title = "Yapılacaklar"
 panel = ["todo", "panel", "--json"]
+list = ["todo", "panel", "--list"]
 open = ["todo"]
 ```
 
