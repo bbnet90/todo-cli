@@ -66,7 +66,7 @@ test("describe prints the format 1 contract independently of task storage", t =>
     const version = JSON.parse(readFileSync("package.json", "utf8")).version
     const expected = JSON.stringify({
         format: 1, id: "todo", title: "Yapılacaklar", kind: "command",
-        panel: ["todo", "panel", "--json"], open: ["todo"], version
+        panel: ["todo", "panel", "--json"], list: ["todo", "panel", "--list"], open: ["todo"], version
     }) + "\n"
     function describe() {
         const result = run("--describe")
@@ -84,7 +84,7 @@ test("describe prints the format 1 contract independently of task storage", t =>
     const readme = readFileSync("README.md", "utf8")
     const example = readme.match(/\[\[command_panel\]\]\n([\s\S]*?)\n```/)?.[1]
     assert.ok(example)
-    for (const key of ["panel", "open"]) {
+    for (const key of ["panel", "list", "open"]) {
         const line: string | undefined = example.split("\n").find(row => row.startsWith(key + " = "))
         assert.ok(line, key)
         assert.deepEqual(metadata[key], JSON.parse(line.slice(line.indexOf("=") + 1)))
