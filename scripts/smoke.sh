@@ -65,7 +65,7 @@ const manifest = JSON.parse(fs.readFileSync(modules + "/todo-cli/package.json", 
 assert.equal(manifest.version, pack.version)
 const expected = {
     format: 1, id: "todo", title: "Yapılacaklar", kind: "command",
-    panel: ["todo", "panel", "--json"], open: ["todo"], version: pack.version
+    panel: ["todo", "panel", "--json"], list: ["todo", "panel", "--list"], open: ["todo"], version: pack.version
 }
 const raw = fs.readFileSync("describe.json", "utf8")
 assert.equal(raw, JSON.stringify(expected) + "\n")
@@ -73,3 +73,14 @@ process.stdout.write(raw)
 console.log("Installed package version:", manifest.version)
 console.log("Corrupt task file: identical output")
 JS
+
+rm -rf "$work/absent"
+"$cmd" panel --list > list.json
+test ! -e "$work/absent"
+node --input-type=module <<'JS'
+import assert from "node:assert/strict"
+import fs from "node:fs"
+const raw = fs.readFileSync("list.json", "utf8")
+assert.equal(raw, '{"rows":[]}\n')
+JS
+printf '%s\n' 'Installed list smoke passed.'
