@@ -1,15 +1,32 @@
 import { randomUUID } from "node:crypto"
-import { closeSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { closeSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
 import { performance } from "node:perf_hooks"
 
 const timeoutMs = 5000
+const renameTimeoutMs = 2000
 const incompleteLockAgeMs = 30000
 const sleep = new Int32Array(new SharedArrayBuffer(4))
 
 function sharingError(error: unknown) {
     const code = (error as NodeJS.ErrnoException).code
     return code === "EPERM" || code === "EACCES" || code === "EBUSY"
+}
+
+// Windows refuses to replace a file while another process has it open, for
+// example a reader or a virus scanner. Those handles close quickly, so retry
+// for less time than other writers wait for the lock. Elsewhere these codes
+// are real permission errors and are reported at once.
+export function replaceFile(from: string, to: string, platform = process.platform) {
+    const deadline = performance.now() + renameTimeoutMs
+    while (true) {
+        try {
+            return renameSync(from, to)
+        } catch (error) {
+            if (platform !== "win32" || !sharingError(error) || performance.now() >= deadline) throw error
+        }
+        Atomics.wait(sleep, 0, 0, 10 + Math.random() * 40)
+    }
 }
 
 function removeStale(path: string) {
