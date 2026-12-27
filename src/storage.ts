@@ -47,6 +47,16 @@ function readRows(file: string): Task[] {
     return source.legacy ? assignUids(rows, true) : rows
 }
 
+// Files written by old versions can lack fields that were added later.
+function withDefaults(tasks: StoredTask[]): StoredTask[] {
+    return tasks.map(task => ({
+        ...task,
+        priority: task.priority ?? "medium",
+        dueDate: task.dueDate ?? null,
+        tags: task.tags ?? []
+    }))
+}
+
 function identified(tasks: Task[]): tasks is StoredTask[] {
     const seen = new Set<string>()
     return tasks.every(task => {
@@ -103,7 +113,7 @@ function transaction(file: string, change?: (rows: StoredTask[]) => void): Store
         const raw = readRows(file)
         const needsMigration = !identified(raw)
         const rows = needsMigration ? assignUids(raw) : raw as StoredTask[]
-        const tasks = reindexTasks(rows)
+        const tasks = withDefaults(reindexTasks(rows))
         if (change) {
             change(tasks)
             tasks.forEach((task, index) => { task.id = index + 1 })
@@ -140,7 +150,7 @@ function writeTarget(): string {
 export function readTasks(): StoredTask[] {
     const file = writeTarget()
     const rows = readRows(file)
-    return identified(rows) ? reindexTasks(rows) : transaction(file)
+    return identified(rows) ? withDefaults(reindexTasks(rows)) : transaction(file)
 }
 
 export function updateTasks(change: (tasks: StoredTask[]) => void) {

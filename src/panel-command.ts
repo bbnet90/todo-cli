@@ -1,13 +1,7 @@
 import { readFileSync } from "node:fs"
 import { buildList, buildPanel, panelMetadata } from "./panel.js"
 import { readPanelTasks } from "./storage.js"
-
-function calendarDate(value: string) {
-    if (!/^\d{8}$/.test(value) || value.startsWith("0000")) return false
-    const iso = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`
-    const date = new Date(iso + "T00:00:00Z")
-    return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso + "T")
-}
+import { calendarDate } from "./task.js"
 
 export function panelCommand(args: string[]): number {
     if (args.includes("--describe")) {
