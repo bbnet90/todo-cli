@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto"
-import { withFileLock } from "./file-lock.js"
-import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { replaceFile, withFileLock } from "./file-lock.js"
+import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, posix, win32, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -99,7 +99,7 @@ function atomicWrite(file: string, rows: StoredTask[]) {
         } finally {
             closeSync(fd)
         }
-        renameSync(temp, file)
+        replaceFile(temp, file)
     } finally {
         rmSync(temp, { force: true })
     }
