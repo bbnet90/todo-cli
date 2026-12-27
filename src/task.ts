@@ -12,6 +12,14 @@ export interface Task {
     createdAt: string
 }
 
+/** True for a real YYYYMMDD calendar date. */
+export function calendarDate(value: string) {
+    if (!/^\d{8}$/.test(value) || value.startsWith("0000")) return false
+    const iso = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}`
+    const date = new Date(iso + "T00:00:00Z")
+    return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso + "T")
+}
+
 export function reindexTasks<T extends Pick<Task, "id">>(tasks: T[]) {
     return tasks.map((task, index) => ({
         ...task,
