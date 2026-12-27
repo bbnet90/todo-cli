@@ -98,14 +98,14 @@ Use Node.js 20 or newer with npm. Install the prebuilt tarball for a published
 release. For example, once v1.1.0 is published:
 
 ```bash
-npm install -g https://github.com/bbnet90/todo-cli/releases/download/v1.1.0/todo-cli-1.1.0.tgz
+npm install -g https://github.com/bbnet90/todo-cli/releases/download/v1.2.1/todo-cli-1.2.1.tgz
 ```
 
 To verify the downloaded bytes before installing, run these commands in an
 empty directory with Git Bash or a Linux shell:
 
 ```bash
-version=1.1.0
+version=1.2.1
 base="https://github.com/bbnet90/todo-cli/releases/download/v$version"
 archive="todo-cli-$version.tgz"
 curl -fLO "$base/$archive" &&
@@ -509,7 +509,7 @@ prints `{"rows":[]}` when there are no tasks.
 `todo panel --describe` prints the **format 1** registration contract as one UTF-8 JSON line. Run it on its own during installation. It leaves the task file untouched, even when the file is missing or corrupt.
 
 ```json
-{"format":1,"id":"todo","title":"Yapılacaklar","kind":"command","panel":["todo","panel","--json"],"list":["todo","panel","--list"],"open":["todo"],"version":"1.1.0"}
+{"format":1,"id":"todo","title":"Yapılacaklar","kind":"command","panel":["todo","panel","--json"],"list":["todo","panel","--list"],"open":["todo"],"version":"1.2.1"}
 ```
 
 | Field | Meaning |
