@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import type { Task } from "./task.js"
 import { panelCommand } from "./panel-command.js"
 import {
+    calendarDate,
     getNextTaskId,
     sortTasksForDisplay
 } from "./task.js"
@@ -73,8 +74,8 @@ function parseDueDate(
 
     const value = args[index + 1]
 
-    if (!value || !/^\d{8}$/.test(value)) {
-        throw new Error("Due date must be in YYYYMMDD format.")
+    if (!value || !calendarDate(value)) {
+        throw new Error("Due date must be a real date in YYYYMMDD format.")
     }
 
     return Number(value)
@@ -117,7 +118,13 @@ function waitForKey() {
             stdin.pause()
             stdin.removeListener("data", handler)
 
-            resolve(data.toString())
+            const key = data.toString()
+            // Raw mode turns off the terminal's own Ctrl+C handling.
+            if (key.includes("\x03")) {
+                clearScreen()
+                process.exit(130)
+            }
+            resolve(key)
         }
 
         stdin.on("data", handler)
@@ -213,7 +220,7 @@ async function editTaskDueDate(task: StoredTask) {
         })
     })
 
-    if (newDate === "" || /^\d{8}$/.test(newDate)) {
+    if (newDate === "" || calendarDate(newDate)) {
         persistTask(task, current => { current.dueDate = newDate ? Number(newDate) : null })
     }
 }
