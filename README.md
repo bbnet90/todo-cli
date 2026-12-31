@@ -6,6 +6,12 @@ I built Todo CLI as a practical TypeScript project to manage tasks without relyi
 
 The application can be used interactively or entirely through CLI commands.
 
+![Task list with priorities, due dates and tags](docs/images/list.png)
+
+![Task details](docs/images/details.png)
+
+The tasks in the pictures are made up.
+
 ## Features
 
 * Interactive terminal UI
